@@ -8,11 +8,12 @@
     "start": "next start",
     "lint": "eslint"
   },
-  "dependencies": {
-    "next": "16.5.1",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
-  },
+ "dependencies": {
+  "@neondatabase/serverless": "^1.0.2",
+  "next": "16.5.1",
+  "react": "19.3.1",
+  "react-dom": "19.3.1"
+},
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",

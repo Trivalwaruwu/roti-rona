@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 type Product = {
   id: number;
@@ -95,6 +95,31 @@ function formatPrice(price: number) {
 
 export default function Home() {
   const [products, setProducts] = useState(initialProducts);
+
+  useEffect(() => {
+    async function fetchProducts() {
+      try {
+        const response = await fetch("/api/products");
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error("Gagal mengambil data produk.");
+        }
+
+        setProducts(
+          result.data.map((product: Product) => ({
+            ...product,
+            price: Number(product.price),
+          }))
+        );
+      } catch (error) {
+        console.error("Gagal memuat produk:", error);
+      }
+    }
+
+    fetchProducts();
+  }, []);
+
   const [activeCategory, setActiveCategory] = useState("Semua");
   const [search, setSearch] = useState("");
 
@@ -118,11 +143,10 @@ export default function Home() {
     });
   }, [products, activeCategory, search]);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const newProduct: Product = {
-      id: Date.now(),
+    const newProduct = {
       name: name.trim(),
       category,
       price: Number(price),
@@ -131,16 +155,84 @@ export default function Home() {
       image: defaultImages[category],
     };
 
-    setProducts((current) => [newProduct, ...current]);
+    try {
+      const response = await fetch("/api/products", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(newProduct),
+      });
 
-    setName("");
-    setCategory("Roti");
-    setPrice("");
-    setStock("");
-    setDescription("");
-    setActiveCategory("Semua");
+      const result = await response.json();
 
-    alert("Produk berhasil ditambahkan!");
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Produk gagal ditambahkan.");
+      }
+
+      setProducts((current) => [
+        {
+          ...result.data,
+          price: Number(result.data.price),
+        },
+        ...current,
+      ]);
+
+      setName("");
+      setCategory("Roti");
+      setPrice("");
+      setStock("");
+      setDescription("");
+      setActiveCategory("Semua");
+
+      alert("Produk berhasil ditambahkan!");
+    } catch (error) {
+      console.error("Gagal menambahkan produk:", error);
+
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Terjadi kesalahan saat menambahkan produk."
+      );
+    }
+  }
+
+  async function handleDelete(id: number) {
+    const confirmed = window.confirm(
+      "Apakah kamu yakin ingin menghapus produk ini?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const response = await fetch("/api/products", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ id }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Produk gagal dihapus.");
+      }
+
+      setProducts((current) =>
+        current.filter((product) => product.id !== id)
+      );
+
+      alert("Produk berhasil dihapus!");
+    } catch (error) {
+      console.error("Gagal menghapus produk:", error);
+
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Terjadi kesalahan saat menghapus produk."
+      );
+    }
   }
 
   return (
@@ -308,12 +400,23 @@ export default function Home() {
                   <h3>{product.name}</h3>
                   <span className="product-star">✳</span>
                 </div>
+
                 <p>{product.description}</p>
 
                 <div className="product-bottom">
                   <strong>{formatPrice(product.price)}</strong>
                   <span>Stock: {product.stock}</span>
                 </div>
+
+                <button
+                  type="button"
+                  className="delete-button"
+                  onClick={() => handleDelete(product.id)}
+                  title="Hapus produk"
+                >
+                  <span>Hapus</span>
+                  <span>×</span>
+                </button>
               </div>
             </article>
           ))}

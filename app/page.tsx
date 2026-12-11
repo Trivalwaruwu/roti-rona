@@ -551,8 +551,8 @@ export default function Home() {
         <div className="footer-bottom">
           <span>© 2026 ROTI RONA. UMKM BAKERY.</span>
           <span>
-            Nama Mahasiswa: <strong>Isi Nama Kamu</strong>
-            {" "} | NIM: <strong>Isi NIM Kamu</strong>
+            Nama Mahasiswa: <strong>Trival Votaroma Waruwu</strong>
+            {" "} | NIM:<strong>241011700794</strong>
           </span>
           <span>MADE WITH ♥ IN INDONESIA</span>
         </div>

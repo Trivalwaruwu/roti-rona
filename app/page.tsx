@@ -540,7 +540,7 @@ export default function Home() {
           <a className="brand footer-brand" href="#home">
             <span className="brand-symbol">R.</span>
             <span>
-              ROTI RONA
+              Preview Version ROTI RONA
               <small>ARTISAN BAKERY</small>
             </span>
           </a>
